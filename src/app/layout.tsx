@@ -8,6 +8,8 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Pemendek URL",
   description: "Ubah URL panjang menjadi link pendek, lengkap dengan alias dan QR code.",
+  // Halaman utama menampilkan semua link, jadi jangan sampai masuk mesin pencari.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createLinkSchema } from "@/lib/validation";
+import { createLinkSchema, parsePage } from "@/lib/validation";
 
 const schema = createLinkSchema("https://pendek.id");
 const parse = (url: unknown, alias?: unknown) => schema.safeParse({ url, alias });
@@ -57,4 +57,17 @@ describe("alias", () => {
       expect(parse(url, input).success).toBe(false);
     },
   );
+});
+
+it.each([
+  ["3", 3],
+  [undefined, 1],
+  ["0", 1],
+  ["-1", 1],
+  ["1.5", 1],
+  ["abc", 1],
+  ["99999999999", 1],
+  [["2", "3"], 1],
+])("parsePage(%s) menghasilkan %s", (input, expected) => {
+  expect(parsePage(input)).toBe(expected);
 });

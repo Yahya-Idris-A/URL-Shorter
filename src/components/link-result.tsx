@@ -3,19 +3,11 @@
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 import type { CreatedLink } from "@/lib/types";
-
-type CopyState = "idle" | "copied" | "failed";
-
-const COPY_LABEL: Record<CopyState, string> = {
-  idle: "Salin link",
-  copied: "Tersalin",
-  failed: "Gagal menyalin",
-};
+import { CopyButton } from "./copy-button";
 
 export function LinkResult({ link }: { link: CreatedLink }) {
   const [qr, setQr] = useState<string | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
-  const [copyState, setCopyState] = useState<CopyState>("idle");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const code = new URL(link.shortUrl).pathname.slice(1);
 
@@ -29,21 +21,6 @@ export function LinkResult({ link }: { link: CreatedLink }) {
       active = false;
     };
   }, [link.shortUrl]);
-
-  useEffect(() => {
-    if (copyState === "idle") return;
-    const timer = setTimeout(() => setCopyState("idle"), 2500);
-    return () => clearTimeout(timer);
-  }, [copyState]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(link.shortUrl);
-      setCopyState("copied");
-    } catch {
-      setCopyState("failed");
-    }
-  }
 
   return (
     <section
@@ -71,9 +48,7 @@ export function LinkResult({ link }: { link: CreatedLink }) {
           Menuju {link.url}
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={copy} className="button-secondary min-w-36">
-            <span aria-live="polite">{COPY_LABEL[copyState]}</span>
-          </button>
+          <CopyButton text={link.shortUrl} label="Salin link" className="min-w-36" />
           {qr && (
             <a href={qr} download={`qr-${code}.png`} className="button-secondary">
               Unduh QR

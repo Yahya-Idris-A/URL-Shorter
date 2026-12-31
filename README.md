@@ -1,6 +1,8 @@
 # Pemendek URL
 
-Website untuk mengubah URL panjang menjadi link pendek. Tanpa login, dengan alias kustom dan QR code.
+Website untuk mengubah URL panjang menjadi link pendek. Tanpa login, dengan alias kustom, QR code, dan daftar link yang sudah dibuat.
+
+> Halaman utama menampilkan semua link di database. Siapa pun yang tahu alamat website ini bisa melihatnya.
 
 Dibuat dengan Next.js, Tailwind CSS, Drizzle ORM, dan Postgres (Neon di produksi).
 

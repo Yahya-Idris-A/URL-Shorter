@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { type FormEvent, useRef, useState } from "react";
 import type { CreatedLink, CreateLinkErrors, CreateLinkResponse } from "@/lib/types";
 import { LinkResult } from "./link-result";
@@ -8,6 +9,7 @@ export function ShortenForm({ host }: { host: string }) {
   const [errors, setErrors] = useState<CreateLinkErrors>({});
   const [result, setResult] = useState<CreatedLink | null>(null);
   const [pending, setPending] = useState(false);
+  const router = useRouter();
   const urlRef = useRef<HTMLInputElement>(null);
   const aliasRef = useRef<HTMLInputElement>(null);
 
@@ -38,6 +40,7 @@ export function ShortenForm({ host }: { host: string }) {
       } else {
         setResult(body);
         form.reset();
+        router.refresh(); // memuat ulang daftar link
       }
     } catch {
       setErrors({ form: "Tidak bisa terhubung ke server. Periksa koneksimu lalu coba lagi." });

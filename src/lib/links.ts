@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import { getDb } from "@/db";
 import { links } from "@/db/schema";
@@ -44,4 +44,17 @@ export async function getUrlByCode(rawCode: string): Promise<string | undefined>
     .where(eq(links.code, code))
     .limit(1);
   return link?.url;
+}
+
+export const LINKS_PER_PAGE = 20;
+
+/** Daftar link dari yang terbaru. */
+export async function listLinks(page: number) {
+  const rows = await getDb()
+    .select({ code: links.code, url: links.url, createdAt: links.createdAt })
+    .from(links)
+    .orderBy(desc(links.id))
+    .limit(LINKS_PER_PAGE + 1) // satu baris ekstra untuk tahu apakah ada halaman berikutnya
+    .offset((page - 1) * LINKS_PER_PAGE);
+  return { items: rows.slice(0, LINKS_PER_PAGE), hasNext: rows.length > LINKS_PER_PAGE };
 }

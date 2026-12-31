@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { getDb } from "@/db";
-import { rateLimits } from "@/db/schema";
-import { AliasTakenError, createLink, getUrlByCode } from "@/lib/links";
+import { links, rateLimits } from "@/db/schema";
+import { AliasTakenError, createLink, getUrlByCode, LINKS_PER_PAGE, listLinks } from "@/lib/links";
 import { checkRateLimit, deleteOldRateLimits, RATE_LIMIT } from "@/lib/rate-limit";
 
 const url = "https://contoh.com/";
@@ -55,4 +55,22 @@ it("menyimpan IP secara tersamar dan membersihkan baris lama", async () => {
 
   await deleteOldRateLimits(Date.UTC(2031, 0, 1));
   expect(await getDb().select().from(rateLimits)).toHaveLength(0);
+});
+
+it("menampilkan link dari yang terbaru, per halaman", async () => {
+  await getDb().delete(links);
+  expect(await listLinks(1)).toEqual({ items: [], hasNext: false });
+
+  for (let i = 1; i <= LINKS_PER_PAGE; i++) await createLink({ url, alias: `daftar-${i}` });
+  expect((await listLinks(1)).hasNext).toBe(false);
+
+  await createLink({ url, alias: "paling-baru" });
+  const first = await listLinks(1);
+  expect(first.items).toHaveLength(LINKS_PER_PAGE);
+  expect(first.items[0].code).toBe("paling-baru");
+  expect(first.hasNext).toBe(true);
+
+  const second = await listLinks(2);
+  expect(second.items.map((link) => link.code)).toEqual(["daftar-1"]);
+  expect(second.hasNext).toBe(false);
 });

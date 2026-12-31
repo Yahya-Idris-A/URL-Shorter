@@ -88,3 +88,8 @@ export function createLinkSchema(appUrl: string) {
       .optional(),
   });
 }
+
+/** Nomor halaman dari query string; nilai yang tidak masuk akal dianggap halaman 1. */
+export function parsePage(value: string | string[] | undefined): number {
+  return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1;
+}
